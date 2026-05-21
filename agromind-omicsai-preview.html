@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroMind × OmicsAI — Integrated Preview</title>
+<meta name="description" content="Unified research workspace for Genetics and Plant Breeding — Dr. Praveen Kumar, AU Jodhpur">
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface-2: #f1efe8;
+    --border: rgba(0,0,0,0.1);
+    --border-2: rgba(0,0,0,0.18);
+    --text: #1a1a1a;
+    --text-2: #5f5e5a;
+    --text-3: #888780;
+    --info-bg: #E6F1FB;
+    --info-fg: #0C447C;
+    --info-border: #378ADD;
+    --success-bg: #EAF3DE;
+    --success-fg: #27500A;
+    --success-border: #639922;
+    --warn-bg: #FAEEDA;
+    --warn-fg: #633806;
+    --r-sm: 6px;
+    --r-md: 8px;
+    --r-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-serif: Georgia, "Times New Roman", serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a1a;
+      --surface: #262624;
+      --surface-2: #2d2c29;
+      --border: rgba(255,255,255,0.12);
+      --border-2: rgba(255,255,255,0.22);
+      --text: #f1efe8;
+      --text-2: #b4b2a9;
+      --text-3: #888780;
+      --info-bg: #0C447C;
+      --info-fg: #B5D4F4;
+      --info-border: #378ADD;
+      --success-bg: #27500A;
+      --success-fg: #C0DD97;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.5; padding: 24px; min-height: 100vh; }
+  .app { max-width: 1100px; margin: 0 auto; background: var(--surface-2); border-radius: var(--r-lg); border: 0.5px solid var(--border); overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; background: var(--surface); border-bottom: 0.5px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo { width: 32px; height: 32px; border-radius: var(--r-md); background: var(--info-bg); display: flex; align-items: center; justify-content: center; color: var(--info-fg); font-weight: 600; }
+  .brand-text .title { font-size: 15px; font-weight: 500; }
+  .brand-text .sub { font-size: 11px; color: var(--text-3); }
+  .user { display: flex; align-items: center; gap: 10px; }
+  .user .name { font-size: 13px; color: var(--text-2); }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--info-bg); color: var(--info-fg); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+
+  .layout { display: flex; min-height: 560px; }
+  .sidebar { width: 200px; background: var(--surface-2); border-right: 0.5px solid var(--border); padding: 16px 12px; }
+  .section-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-3); padding: 0 10px 8px; }
+  .project-card { font-size: 13px; padding: 10px 12px; background: var(--surface); border-radius: var(--r-md); margin-bottom: 18px; border: 0.5px solid var(--border); }
+  .project-card .pn { font-weight: 500; }
+  .project-card .ps { color: var(--text-3); font-size: 11px; margin-top: 2px; }
+  .nav-btn { text-align: left; font-size: 13px; padding: 9px 10px; border-radius: var(--r-md); border: none; background: transparent; color: var(--text); width: 100%; cursor: pointer; display: flex; align-items: center; gap: 9px; margin-bottom: 3px; font-family: inherit; transition: background 0.15s; }
+  .nav-btn:hover { background: var(--surface); }
+  .nav-btn.active { background: var(--info-bg); color: var(--info-fg); font-weight: 500; }
+  .icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .content { flex: 1; padding: 22px 26px; background: var(--surface); min-width: 0; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .view-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; gap: 12px; }
+  .view-title { font-size: 18px; font-weight: 500; margin-bottom: 3px; }
+  .view-sub { font-size: 12px; color: var(--text-2); }
+
+  .btn { font-size: 12px; padding: 7px 13px; border-radius: var(--r-md); border: 0.5px solid var(--border-2); background: transparent; color: var(--text); cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s; }
+  .btn:hover { background: var(--surface-2); }
+  .btn-primary { background: var(--info-bg); color: var(--info-fg); border-color: var(--info-border); }
+  .btn-primary:hover { background: var(--info-bg); opacity: 0.85; }
+
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+  .metric { background: var(--surface-2); border-radius: var(--r-md); padding: 12px 14px; }
+  .metric .ml { font-size: 11px; color: var(--text-2); }
+  .metric .mv { font-size: 22px; font-weight: 500; margin-top: 2px; }
+  .metric .mv.good { color: var(--success-fg); }
+
+  .plot-title { font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  .plot { background: var(--surface-2); border-radius: var(--r-md); margin-bottom: 16px; padding: 8px; }
+
+  .event-card { padding: 12px 14px; border-radius: var(--r-md); margin-bottom: 14px; font-size: 12px; line-height: 1.6; }
+  .event-info { background: var(--info-bg); color: var(--info-fg); border-left: 2px solid var(--info-border); }
+  .event-success { background: var(--success-bg); color: var(--success-fg); border-left: 2px solid var(--success-border); }
+  .event-title { font-weight: 500; margin-bottom: 4px; }
+
+  .paper-list { display: flex; flex-direction: column; gap: 8px; }
+  .paper { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--r-md); padding: 12px 14px; }
+  .paper .pt { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+  .paper .pm { font-size: 11px; color: var(--text-2); }
+
+  .ms-doc { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--r-md); padding: 18px 22px; }
+  .ms-doc h4 { font-size: 14px; font-weight: 500; margin-bottom: 10px; }
+  .ms-body { font-size: 14px; line-height: 1.75; color: var(--text-2); font-family: var(--font-serif); }
+  .ms-body .hl { color: var(--text); font-weight: 500; }
+
+  .actions-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+  .footer { padding: 10px 20px; background: var(--surface-2); border-top: 0.5px solid var(--border); font-size: 11px; color: var(--text-3); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--success-border); margin-right: 6px; vertical-align: middle; }
+
+  .notice { max-width: 1100px; margin: 0 auto 20px; padding: 14px 20px; background: var(--warn-bg); color: var(--warn-fg); border-radius: var(--r-md); border-left: 3px solid #BA7517; font-size: 13px; line-height: 1.6; }
+  .notice strong { font-weight: 600; }
+
+  @media (max-width: 720px) {
+    body { padding: 12px; }
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; display: flex; flex-wrap: wrap; gap: 4px; padding: 12px; }
+    .section-label, .project-card { width: 100%; }
+    .nav-btn { width: auto; flex: 1 1 calc(50% - 4px); margin-bottom: 0; }
+    .metrics { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="notice">
+  <strong>Demo preview.</strong> This is a static mockup of the integrated AgroMind × OmicsAI workspace. All numbers and pipeline outputs are illustrative. Wire up your real Gemini-2.5-flash endpoints and OmicsAI backend (FastAPI) to make it live. Built for Dr. Praveen Kumar, Dept. of Genetics and Plant Breeding, AU Jodhpur.
+</div>
+
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5 0-8 5-12"/><path d="M2 8a4 4 0 0 1 4-4 5 5 0 0 1 5 5 4 4 0 0 1-4 4 5 5 0 0 1-5-5z"/><path d="M22 8a4 4 0 0 0-4-4 5 5 0 0 0-5 5 4 4 0 0 0 4 4 5 5 0 0 0 5-5z"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="title">AgroMind × OmicsAI</div>
+        <div class="sub">unified research workspace</div>
+      </div>
+    </div>
+    <div class="user">
+      <div class="name">Dr. Praveen Kumar</div>
+      <div class="avatar">PK</div>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <div class="sidebar">
+      <div class="section-label">Active project</div>
+      <div class="project-card">
+        <div class="pn">Moth bean</div>
+        <div class="ps">drought QTL · 2026</div>
+      </div>
+
+      <div class="section-label">AgroMind</div>
+      <button class="nav-btn" data-view="lit">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        Literature scout
+      </button>
+      <button class="nav-btn" data-view="docs">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+        Documents
+      </button>
+      <div style="height: 14px;"></div>
+
+      <div class="section-label">OmicsAI</div>
+      <button class="nav-btn active" data-view="pipe">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6"/><path d="M9 6h6"/><path d="M9 18h6"/><path d="M3 12c0-4.97 4.03-9 9-9s9 4.03 9 9-4.03 9-9 9-9-4.03-9-9z"/></svg>
+        Pipelines
+      </button>
+      <button class="nav-btn" data-view="stats">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+        Statistics
+      </button>
+    </div>
+
+    <div class="content">
+
+      <div id="view-pipe" class="view active">
+        <div class="view-header">
+          <div>
+            <div class="view-title">Genomic pipelines</div>
+            <div class="view-sub">GWAS-MLM · completed 8 minutes ago · 312 accessions</div>
+          </div>
+          <button class="btn btn-primary" onclick="alert('In production: spawn new GWAS / GS / RNA-seq job on the orchestrator')">+ Run new</button>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><div class="ml">Accessions</div><div class="mv">312</div></div>
+          <div class="metric"><div class="ml">SNPs scanned</div><div class="mv">48,219</div></div>
+          <div class="metric"><div class="ml">Significant loci</div><div class="mv good">7</div></div>
+        </div>
+
+        <div class="plot-title">Manhattan plot — days to flowering</div>
+        <div class="plot">
+          <svg viewBox="0 0 600 150" width="100%" preserveAspectRatio="xMidYMid meet">
+            <line x1="40" y1="20" x2="40" y2="120" stroke="var(--border-2)" stroke-width="0.5"/>
+            <line x1="40" y1="120" x2="585" y2="120" stroke="var(--border-2)" stroke-width="0.5"/>
+            <line x1="40" y1="55" x2="585" y2="55" stroke="#E24B4A" stroke-width="0.5" stroke-dasharray="3 3"/>
+            <text x="32" y="58" text-anchor="end" font-size="9" fill="var(--text-3)">5.0</text>
+            <text x="32" y="123" text-anchor="end" font-size="9" fill="var(--text-3)">0</text>
+            <circle cx="70" cy="98" r="2" fill="#378ADD"/><circle cx="85" cy="92" r="2" fill="#378ADD"/><circle cx="100" cy="78" r="2" fill="#378ADD"/><circle cx="115" cy="105" r="2" fill="#378ADD"/><circle cx="130" cy="88" r="2" fill="#378ADD"/>
+            <circle cx="155" cy="82" r="2" fill="#1D9E75"/><circle cx="170" cy="48" r="3" fill="#1D9E75"/><circle cx="185" cy="40" r="3.5" fill="#1D9E75"/><circle cx="200" cy="95" r="2" fill="#1D9E75"/><circle cx="215" cy="90" r="2" fill="#1D9E75"/>
+            <circle cx="240" cy="100" r="2" fill="#378ADD"/><circle cx="255" cy="85" r="2" fill="#378ADD"/><circle cx="270" cy="92" r="2" fill="#378ADD"/><circle cx="285" cy="78" r="2" fill="#378ADD"/>
+            <circle cx="310" cy="88" r="2" fill="#1D9E75"/><circle cx="325" cy="95" r="2" fill="#1D9E75"/><circle cx="340" cy="82" r="2" fill="#1D9E75"/><circle cx="355" cy="100" r="2" fill="#1D9E75"/>
+            <circle cx="380" cy="92" r="2" fill="#378ADD"/><circle cx="395" cy="35" r="4" fill="#378ADD"/><circle cx="410" cy="42" r="3.5" fill="#378ADD"/><circle cx="425" cy="88" r="2" fill="#378ADD"/><circle cx="440" cy="98" r="2" fill="#378ADD"/>
+            <circle cx="465" cy="85" r="2" fill="#1D9E75"/><circle cx="480" cy="92" r="2" fill="#1D9E75"/><circle cx="495" cy="78" r="2" fill="#1D9E75"/>
+            <circle cx="520" cy="95" r="2" fill="#378ADD"/><circle cx="535" cy="62" r="2.5" fill="#378ADD"/><circle cx="550" cy="88" r="2" fill="#378ADD"/><circle cx="565" cy="100" r="2" fill="#378ADD"/>
+            <text x="100" y="135" text-anchor="middle" font-size="9" fill="var(--text-3)">Chr 1</text>
+            <text x="180" y="135" text-anchor="middle" font-size="9" fill="var(--text-3)">Chr 2</text>
+            <text x="265" y="135" text-anchor="middle" font-size="9" fill="var(--text-3)">Chr 3</text>
+            <text x="335" y="135" text-anchor="middle" font-size="9" fill="var(--text-3)">Chr 4</text>
+            <text x="410" y="135" text-anchor="middle" font-size="9" fill="var(--text-3)">Chr 5</text>
+            <text x="480" y="135" text-anchor="middle" font-size="9" fill="var(--text-3)">Chr 6</text>
+            <text x="545" y="135" text-anchor="middle" font-size="9" fill="var(--text-3)">Chr 7</text>
+          </svg>
+        </div>
+
+        <div class="event-card event-info">
+          <div class="event-title">⚡ Cross-platform handoff fired</div>
+          Pipeline complete event published to the shared bus. AgroMind agents queued: literature scout on Chr 2/5/6 regions, draft writer on results paragraph, slide builder on Manhattan figure.
+        </div>
+
+        <div class="actions-row">
+          <button class="btn" onclick="show('lit')">See literature handoff →</button>
+          <button class="btn" onclick="show('docs')">See auto-drafted paper →</button>
+        </div>
+      </div>
+
+      <div id="view-lit" class="view">
+        <div class="view-header">
+          <div>
+            <div class="view-title">Literature scout</div>
+            <div class="view-sub">Auto-triggered from GWAS hits · 5 free legal databases · BibTeX-ready</div>
+          </div>
+        </div>
+
+        <div class="event-card event-success">✓ 23 papers found across OpenAlex, Semantic Scholar, Europe PMC, CrossRef, PubMed. 8 high-confidence matches shown.</div>
+
+        <div class="paper-list">
+          <div class="paper">
+            <div class="pt">Drought tolerance QTL mapping in <em>Vigna aconitifolia</em> using GBS-derived SNPs</div>
+            <div class="pm">Sharma R, Kumar S, et al. · 2024 · Theoretical and Applied Genetics · OpenAlex</div>
+          </div>
+          <div class="paper">
+            <div class="pt">Genomic regions associated with flowering time variation in arid-zone legumes</div>
+            <div class="pm">Patel A, Meena LK · 2023 · Plant Breeding · Europe PMC</div>
+          </div>
+          <div class="paper">
+            <div class="pt">Marker-assisted selection strategies for moth bean improvement under arid conditions</div>
+            <div class="pm">Yadav RS, Kumar P, et al. · 2025 · Indian Journal of Genetics · CrossRef</div>
+          </div>
+          <div class="paper">
+            <div class="pt">GWAS in Indian moth bean germplasm reveals novel QTL for yield components</div>
+            <div class="pm">Singh K, Joshi DC · 2024 · Frontiers in Plant Science · Semantic Scholar</div>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn">⬇ Export BibTeX (8 refs)</button>
+          <button class="btn" onclick="show('docs')">Use in draft →</button>
+          <button class="btn" onclick="show('pipe')" style="margin-left: auto;">← Back to pipeline</button>
+        </div>
+      </div>
+
+      <div id="view-docs" class="view">
+        <div class="view-header">
+          <div>
+            <div class="view-title">Auto-drafted manuscript</div>
+            <div class="view-sub">Generated from GWAS results + literature scout · Editable · ICAR / IJG format</div>
+          </div>
+        </div>
+
+        <div class="ms-doc">
+          <h4>3. Results</h4>
+          <p class="ms-body">
+            A genome-wide association study of <span class="hl">312 moth bean accessions</span> across <span class="hl">48,219 SNPs</span> identified <span class="hl">7 loci</span> significantly associated with days to flowering (-log<sub>10</sub>p &gt; 5.0; Figure 1). The strongest signal was detected on <span class="hl">chromosome 5</span> (p = 1.2 × 10<sup>-7</sup>), in a genomic region previously linked to flowering time variation in arid legumes [Patel &amp; Meena, 2023]. Additional peaks on chromosomes 2 and 6 co-localized with QTL reported for drought response in <em>Vigna aconitifolia</em> [Sharma et al., 2024]. Broad-sense heritability for the trait was estimated at 0.71, with GCV and PCV values of 14.3% and 17.0% respectively, suggesting predominant genetic control with moderate environmental influence. These results support marker-assisted selection strategies recommended for arid-zone legume improvement [Yadav et al., 2025].
+          </p>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn">⬇ Download .docx</button>
+          <button class="btn">📊 Build slides (.pptx)</button>
+          <button class="btn">🎬 Generate animation</button>
+          <button class="btn" onclick="show('pipe')" style="margin-left: auto;">← Back</button>
+        </div>
+      </div>
+
+      <div id="view-stats" class="view">
+        <div class="view-header">
+          <div>
+            <div class="view-title">Statistics workbench</div>
+            <div class="view-sub">RCBD · CRD · split-plot · AMMI · GGE · D² · variability · agri-gen-stats engine</div>
+          </div>
+        </div>
+
+        <div class="metrics" style="grid-template-columns: repeat(2, 1fr);">
+          <div class="metric">
+            <div class="ml">Last ANOVA · Moth bean yield (RCBD)</div>
+            <div class="mv" style="font-size: 17px;">F = 12.4 · p &lt; 0.001</div>
+            <div style="font-size: 11px; color: var(--text-3); margin-top: 4px;">CV = 8.2% · LSD₀.₀₅ = 2.31 · 3 reps × 24 genotypes</div>
+          </div>
+          <div class="metric">
+            <div class="ml">Broad-sense heritability</div>
+            <div class="mv" style="font-size: 17px;">H² = 0.71</div>
+            <div style="font-size: 11px; color: var(--text-3); margin-top: 4px;">GCV = 14.3% · PCV = 17.0% · GA = 21.4%</div>
+          </div>
+          <div class="metric">
+            <div class="ml">AMMI stability (top genotype)</div>
+            <div class="mv" style="font-size: 17px;">RMA-118</div>
+            <div style="font-size: 11px; color: var(--text-3); margin-top: 4px;">ASV = 0.41 · across 6 environments</div>
+          </div>
+          <div class="metric">
+            <div class="ml">Path analysis (yield)</div>
+            <div class="mv" style="font-size: 17px;">Pods/plant ↑↑</div>
+            <div style="font-size: 11px; color: var(--text-3); margin-top: 4px;">Direct effect = 0.68 · highest contributor</div>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn">+ Upload trial data (CSV)</button>
+          <button class="btn">Run new analysis</button>
+          <button class="btn" onclick="show('docs')">→ Send to manuscript</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    <span><span class="dot"></span>Shared bus connected · 4 services healthy</span>
+    <span>Storage: MinIO · Queue: Redis · Auth: ORCID · LLM: Gemini 2.5 Flash</span>
+  </div>
+
+</div>
+
+<script>
+function show(viewName) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById('view-' + viewName);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.view === viewName);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('.nav-btn').forEach(b => {
+  b.addEventListener('click', () => show(b.dataset.view));
+});
+</script>
+
+</body>
+</html>
